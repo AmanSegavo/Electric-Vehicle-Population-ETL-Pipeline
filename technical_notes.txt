@@ -1,0 +1,36 @@
+# Catatan Teknis: Database, Orkestrasi, dan Pemrosesan Data
+
+
+1. Apa yang dimaksud dengan NoSQL?
+ 
+NoSQL ("not only SQL") adalah kelompok database yang tidak menyimpan data dalam tabel berbaris-berkolom dengan skema kaku seperti database relasional. Data disimpan dalam bentuk lain, misalnya dokumen JSON (MongoDB, Elasticsearch), key-value (Redis), wide-column (Cassandra), atau graph (Neo4j). Skemanya fleksibel, jadi tiap dokumen boleh punya field yang berbeda, dan database ini umumnya dirancang agar mudah diskalakan ke banyak server (horizontal scaling).
+ 
+ 
+2. Kapan harus menggunakan NoSQL dan RDBMS?
+ 
+Gunakan RDBMS (PostgreSQL, MySQL) bila data terstruktur dan relasinya jelas, serta butuh konsistensi dan transaksi yang ketat (ACID), misalnya transaksi perbankan, stok, atau data pesanan dengan banyak join.
+Gunakan NoSQL bila data bervariasi atau tidak terstruktur (log, teks, JSON), volumenya sangat besar dan terus bertambah, butuh kecepatan baca/tulis atau pencarian yang tinggi, atau skemanya sering berubah. Contoh: pencarian teks, log aplikasi, dan dashboard real-time. Pada project ini, PostgreSQL menyimpan data mentah dan Elasticsearch dipakai agar data cepat dicari dan divisualisasikan di Kibana.
+ 
+ 
+3. Dua contoh tools NoSQL selain Elasticsearch beserta keunggulannya
+ 
+- MongoDB (document store): menyimpan data sebagai dokumen JSON/BSON sehingga skemanya fleksibel dan mudah dipakai developer, mendukung query dan agregasi yang kaya, serta mudah di-scale lewat sharding.
+- Redis (key-value, in-memory): data disimpan di memori sehingga baca/tulisnya sangat cepat (mikrodetik). Cocok untuk cache, session, dan leaderboard.
+(Alternatif lain: Cassandra untuk tulis data masif yang tersebar, Neo4j untuk data berbentuk relasi/graph.)
+ 
+ 
+4. Apa yang Anda ketahui dari Airflow?
+ 
+Apache Airflow adalah platform untuk membuat, menjadwalkan, dan memantau alur kerja (workflow) data secara otomatis. Alur kerja ditulis dengan Python dalam bentuk DAG (Directed Acyclic Graph), yaitu kumpulan task yang urutan dan ketergantungannya jelas serta tidak berputar. Airflow dapat menjalankan DAG sesuai jadwal (cron), mengulang task yang gagal (retry), dan menampilkan status tiap task di UI web. Pada project ini DAG berisi tiga task: ambil data dari PostgreSQL, bersihkan data, lalu kirim ke Elasticsearch.
+ 
+ 
+5. Apa yang Anda ketahui dari Great Expectations?
+ 
+Great Expectations (GX) adalah library Python untuk memvalidasi kualitas data. Kita menulis "expectation", yaitu aturan tentang data yang diharapkan, misalnya kolom ID harus unik, umur harus antara 0 dan 100, atau kolom tidak boleh kosong. GX menjalankan aturan itu pada data dan melaporkan hasilnya (success True/False), termasuk contoh nilai yang melanggar. Dengan begitu masalah data ketahuan sebelum data dipakai untuk analisis atau model, dan hasilnya bisa didokumentasikan.
+ 
+ 
+6. Apa yang Anda ketahui dari Batch Processing?
+ 
+Batch processing adalah cara memproses data dalam kumpulan besar yang dikumpulkan lebih dulu, lalu diproses sekaligus pada waktu tertentu (misalnya tiap malam atau tiap minggu), bukan satu per satu secara langsung seperti stream processing. Cocok bila hasil tidak harus real-time dan data sangat banyak, karena lebih efisien dalam memakai sumber daya.
+Contoh kasus: rekap penjualan harian toko, penggajian bulanan, laporan keuangan, dan ETL malam hari ke data warehouse. Pada project ini, DAG berjalan terjadwal setiap Sabtu untuk memproses seluruh data sekaligus.
+Tools: Apache Airflow (penjadwal), Apache Spark dan Hadoop MapReduce (pemrosesan data besar), serta cron job untuk kasus sederhana.

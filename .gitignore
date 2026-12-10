@@ -1,0 +1,17 @@
+# Environment and local credentials
+.env
+
+# Python and notebooks
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Airflow runtime files
+logs/
+plugins/
+config/
+
+# Local runtime data and operating-system files
+data/
+.DS_Store
+Thumbs.db
